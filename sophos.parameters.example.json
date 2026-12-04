@@ -16,6 +16,7 @@
     "wanPrefix": { "value": "10.20.1.0/24" },
     "lanName": { "value": "sophos-trusted" },
     "lanPrefix": { "value": "10.20.2.0/24" },
+    "lanGateway": { "value": "10.20.2.1" },
     "LoadbalancerIntIP": { "value": "10.20.2.250" },
     "externalLoadBalancerName": { "value": "net-prod-sophos-elb" },
     "internalLoadBalancerName": { "value": "net-prod-sophos-ilb" },

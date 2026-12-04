@@ -100,6 +100,12 @@
                 "description": "Trusted/internal subnet CIDR for a new VNet, or ignored when using an existing VNet. The subnet name is used to reference an existing subnet."
             }
         },
+        "lanGateway": {
+            "type": "string",
+            "metadata": {
+                "description": "Gateway IP address for the trusted/internal subnet, used by the Sophos health-probe routing runbook."
+            }
+        },
         "LoadbalancerIntIP": {
             "type": "string",
             "defaultValue": "10.0.2.250",
@@ -242,7 +248,7 @@
             }
         },
         "accountTemplate": "[concat(parameters('baseUrl'),'/shared/AAAccountTemplate-', parameters('automationAccountNewOrExisting'),'.json')]",
-		"lanNetwork": "[substring(parameters('lanPrefix'),0,sub(length(parameters('lanPrefix')), 3))]"
+		"lanNetwork": "[parameters('lanGateway')]"
     },
     "resources": [
         {
@@ -548,7 +554,7 @@
                 "parameters": {
                     "password": "[parameters('adminPassword')]",
                     "portaip": "[reference(concat('SettingUpInterfaceLan', copyIndex()),'2015-01-01').outputs.privateIp.value]",
-                    "portagw": "[concat(variables('lanNetwork'),'1')]",
+                    "portagw": "[parameters('lanGateway')]",
                     "hostname": "[reference('SettingUpPublicIP').outputs.fqdn.value]",
                     "sshport": "[copyIndex(2222)]"
                 }
