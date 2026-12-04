@@ -4,6 +4,7 @@
   "parameters": {
     "baseUrl": { "value": "https://raw.githubusercontent.com/example-org/sophos-xg-azure/main" },
     "vmName": { "value": "Sophos-XG" },
+    "adminUsername": { "value": "azureuser" },
     "adminPassword": { "value": "Replace-With-Strong-Password!1" },
     "imageSku": { "value": "byol-gen2" },
     "vmSize": { "value": "Standard_F2s_v2" },

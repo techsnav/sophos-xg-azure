@@ -16,6 +16,13 @@
                 "description": "Name for the Virtual Machine."
             }
         },
+        "adminUsername": {
+            "type": "string",
+            "defaultValue": "azureuser",
+            "metadata": {
+                "description": "Administrator username for the Sophos VMs."
+            }
+        },
         "adminPassword": {
             "type": "securestring",
             "metadata": {
@@ -499,6 +506,9 @@
                     },
                     "adminPassword": {
                         "value": "[parameters('adminPassword')]"
+                    },
+                    "adminUsername": {
+                        "value": "[parameters('adminUsername')]"
                     },
                     "imageSku": {
                         "value": "[parameters('imageSku')]"
