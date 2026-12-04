@@ -486,7 +486,7 @@
                 },
                 "parameters": {
                     "vmName": {
-                        "value": "[concat(parameters('vmName'),'-', format('{0:D3}', add(copyIndex(), 1)))]"
+                        "value": "[concat(parameters('vmName'), if(equals(copyIndex(), 0), '10v', '11v'))]"
                     },
                     "vmSize": {
                         "value": "[parameters('vmSize')]"
