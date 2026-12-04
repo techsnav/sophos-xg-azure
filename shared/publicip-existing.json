@@ -24,7 +24,7 @@
             "type": "string"
         },
         "fqdn": {
-            "value": "[reference(variables('publicIpId'),'2016-06-01').dnsSettings.fqdn]",
+            "value": "[if(empty(parameters('dnsPrefix')), reference(variables('publicIpId'),'2017-08-01').ipAddress, reference(variables('publicIpId'),'2017-08-01').dnsSettings.fqdn)]",
             "type": "string"
         }
     }

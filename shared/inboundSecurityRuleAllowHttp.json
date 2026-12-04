@@ -5,6 +5,9 @@
         "networkSecurityGroupName": {
             "type": "string"
         },
+        "networkSecurityGroupRG": {
+            "type": "string"
+        },
         "trustedNetwork": {
             "type": "string"
         }
@@ -14,6 +17,7 @@
             "apiVersion": "2016-06-01",
             "type": "Microsoft.Network/networkSecurityGroups/securityRules",
             "name": "[concat(parameters('networkSecurityGroupName'),'/allow_http')]",
+            "scope": "[resourceGroup(parameters('networkSecurityGroupRG'))]",
             "location": "[resourceGroup().location]",
             "properties": {
                 "protocol": "tcp",

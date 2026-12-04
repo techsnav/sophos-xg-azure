@@ -5,6 +5,9 @@
         "networkSecurityGroupName": {
             "type": "string"
         },
+        "networkSecurityGroupRG": {
+            "type": "string"
+        },
         "trustedNetwork": {
             "type": "string"
         }
@@ -50,7 +53,7 @@
     "outputs": {
         "networkSecurityGroupName": {
             "type": "string",
-            "value": "[resourceId('Microsoft.Compute/networkSecurityGroups',parameters('networkSecurityGroupName'))]"
+            "value": "[resourceId('Microsoft.Network/networkSecurityGroups',parameters('networkSecurityGroupName'))]"
         }
     }
 }

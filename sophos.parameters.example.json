@@ -23,7 +23,7 @@
     "internalLoadBalancerName": { "value": "net-prod-sophos-ilb" },
 
     "publicIpNewOrExisting": { "value": "new" },
-    "publicIpRG": { "value": "" },
+    "publicIpRG": { "value": "rg-nva-use2-prd-001" },
     "publicIpName": { "value": "sophos-management-pip" },
     "publicIpDNS": { "value": "" },
 
@@ -33,10 +33,12 @@
     "nicLan": { "value": "PortA" },
     "networkSecurityGroupNewOrExisting": { "value": "new" },
     "networkSecurityGroupName": { "value": "sophos-management-nsg" },
+    "networkSecurityGroupRG": { "value": "rg-nva-use2-prd-001" },
     "trustedNetwork": { "value": "10.20.0.0/16" },
 
     "numberOfInstances": { "value": 2 },
     "automationAccountNewOrExisting": { "value": "new" },
+    "automationAccountRG": { "value": "rg-nva-use2-prd-001" },
     "automationAccountName": { "value": "sophos-automation-example" }
   }
 }

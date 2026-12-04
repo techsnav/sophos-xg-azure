@@ -7,6 +7,9 @@
     },
     "accountLocation": {
       "type": "string"
+    },
+    "accountRG": {
+      "type": "string"
     }
   },
   "variables": {

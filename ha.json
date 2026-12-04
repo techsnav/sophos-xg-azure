@@ -205,6 +205,13 @@
                 "description": "Name of the Network Security Group"
             }
         },
+        "networkSecurityGroupRG": {
+            "type": "string",
+            "defaultValue": "[resourceGroup().name]",
+            "metadata": {
+                "description": "Resource group containing the Network Security Group."
+            }
+        },
         "trustedNetwork": {
             "type": "string",
             "defaultValue": "*",
@@ -228,6 +235,13 @@
             ],
             "metadata": {
                 "description": "Create a new Azure Automation account or select an existing account to use for XG automation. WARNING: Automation account names are unique, so reusing an account name when creating a new account will overwirte the existing account!."
+            }
+        },
+        "automationAccountRG": {
+            "type": "string",
+            "defaultValue": "[resourceGroup().name]",
+            "metadata": {
+                "description": "Resource group containing the Automation account."
             }
         },
         "automationAccountName": {
@@ -272,6 +286,9 @@
                     "networkSecurityGroupName": {
                         "value": "[parameters('networkSecurityGroupName')]"
                     },
+                    "networkSecurityGroupRG": {
+                        "value": "[parameters('networkSecurityGroupRG')]"
+                    },
                     "trustedNetwork": {
                         "value": "[parameters('trustedNetwork')]"
                     }
@@ -295,8 +312,11 @@
                     "networkSecurityGroupName": {
                         "value": "[parameters('networkSecurityGroupName')]"
                     },
+                    "networkSecurityGroupRG": {
+                        "value": "[parameters('networkSecurityGroupRG')]"
+                    },
                     "trustedNetwork": {
-                        "value": "*"
+                        "value": "[parameters('trustedNetwork')]"
                     }
                 }
             }
@@ -319,7 +339,7 @@
                         "value": "[parameters('publicIpDNS')]"
                     },
                     "publicIpRGName": {
-                        "value": "[parameters('publicIpRG')]"
+                        "value": "[if(empty(parameters('publicIpRG')), resourceGroup().name, parameters('publicIpRG'))]"
                     }
                 }
             }
@@ -541,6 +561,9 @@
                     },
                     "accountLocation": {
                         "value": "[parameters('location')]"
+                    },
+                    "accountRG": {
+                        "value": "[parameters('automationAccountRG')]"
                     }
                 }
             }
