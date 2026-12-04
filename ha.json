@@ -1,0 +1,564 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "baseUrl": {
+            "type": "string",
+            "defaultValue": "https://raw.githubusercontent.com/sophos-iaas/xg-azure-aa/master/",
+            "metadata": {
+                "artifactsBaseUrl": "Base URL of the template package"
+            }
+        },
+        "vmName": {
+            "type": "string",
+            "defaultValue": "XG-Firewall",
+            "metadata": {
+                "description": "Name for the Virtual Machine."
+            }
+        },
+        "adminPassword": {
+            "type": "securestring",
+            "metadata": {
+                "description": "Password for the Virtual Machine."
+            }
+        },
+        "imageSku": {
+            "type": "string",
+            "defaultValue": "byol-gen2",
+            "allowedValues": [
+                "byol-gen2",
+                "payg-gen2"
+            ],
+            "metadata": {
+                "description": "License type to use."
+            }
+        },
+        "vmSize": {
+            "type": "string",
+            "defaultValue": "Standard_F2s_v2",
+            "metadata": {
+                "description": "Size of the Virtual Machine."
+            }
+        },
+        "netNewOrExisting": {
+            "type": "string",
+            "defaultValue": "existing",
+            "allowedValues": [
+                "new",
+                "existing"
+            ],
+            "metadata": {
+                "description": "Create new Virtual Network or use an existing one."
+            }
+        },
+        "netRG": {
+            "type": "string",
+            "defaultValue": "",
+            "metadata": {
+                "description": "The resource group of the new network. If using an existing network, this parameter is optional"
+            }
+        },
+        "netName": {
+            "type": "string",
+            "defaultValue": "VNET",
+            "metadata": {
+                "description": "Name of the Virtual Network."
+            }
+        },
+        "netPrefix": {
+            "type": "string",
+            "defaultValue": "10.0.0.0/20",
+            "metadata": {
+                "description": "Address range for a new Virtual Network. Use CIDR notation. Ignored when using an existing VNet."
+            }
+        },
+        "wanName": {
+            "type": "string",
+            "defaultValue": "WAN",
+            "metadata": {
+                "description": "Name of the WAN side Subnet."
+            }
+        },
+        "wanPrefix": {
+            "type": "string",
+            "defaultValue": "10.0.1.0/24",
+            "metadata": {
+                "description": "WAN subnet CIDR for a new VNet, or ignored when using an existing VNet. The subnet name is used to reference an existing subnet."
+            }
+        },
+        "lanName": {
+            "type": "string",
+            "defaultValue": "LAN",
+            "metadata": {
+                "description": "Name of the LAN side Subnet."
+            }
+        },
+        "lanPrefix": {
+            "type": "string",
+            "defaultValue": "10.0.2.0/24",
+            "metadata": {
+                "description": "Trusted/internal subnet CIDR for a new VNet, or ignored when using an existing VNet. The subnet name is used to reference an existing subnet."
+            }
+        },
+        "LoadbalancerIntIP": {
+            "type": "string",
+            "defaultValue": "10.0.2.250",
+            "metadata": {
+                "description": "IP address for the internal Load Balancer."
+            }
+        },
+        "externalLoadBalancerName": {
+            "type": "string",
+            "defaultValue": "Loadbalancer",
+            "metadata": {
+                "description": "Name of the external load balancer."
+            }
+        },
+        "internalLoadBalancerName": {
+            "type": "string",
+            "defaultValue": "InternalLoadbalancer",
+            "metadata": {
+                "description": "Name of the internal load balancer."
+            }
+        },
+        "publicIpNewOrExisting": {
+            "type": "string",
+            "defaultValue": "new",
+            "allowedValues": [
+                "new",
+                "existing"
+            ],
+            "metadata": {
+                "description": "Create new Public IP or use an existing one."
+            }
+        },
+        "publicIpRG": {
+            "type": "string",
+            "defaultValue": "",
+            "metadata": {
+                "description": "Resource Group of existing Public IP (optional)."
+            }
+        },
+        "publicIpName": {
+            "type": "string",
+            "defaultValue": "PublicIP",
+            "metadata": {
+                "description": "Name of the Public IP."
+            }
+        },
+        "publicIpDNS": {
+            "type": "string",
+            "defaultValue": "",
+            "metadata": {
+                "description": "Optional DNS name prefix for the Public IP. Leave blank to use the public IP address for management."
+            }
+        },
+        "location": {
+            "type": "string",
+            "defaultValue": "[resourceGroup().Location]",
+            "metadata": {
+                "description": "Geo-Location you want to deploy to."
+            }
+        },
+        "nicWan": {
+            "type": "string",
+            "defaultValue": "PortB",
+            "metadata": {
+                "description": "Network Interface Name for WAN Zone"
+            }
+        },
+        "nicLan": {
+            "type": "string",
+            "defaultValue": "PortA",
+            "metadata": {
+                "description": "Network Interface Name for LAN Zone"
+            }
+        },
+        "networkSecurityGroupNewOrExisting": {
+            "type": "string",
+            "defaultValue": "new",
+            "allowedValues": [
+                "new",
+                "existing"
+            ],
+            "metadata": {
+                "description": "Create new Network Security Group or use an existing one."
+            }
+        },
+        "networkSecurityGroupName": {
+            "type": "string",
+            "defaultValue": "SecurityGroup",
+            "metadata": {
+                "description": "Name of the Network Security Group"
+            }
+        },
+        "trustedNetwork": {
+            "type": "string",
+            "defaultValue": "*",
+            "metadata": {
+                "description": "Trusted network for admin access. Using * will allow traffic from everywhere; using a CIDR notation, e.g., 203.0.113.0/24, will only allow traffic from that network range."
+            }
+        },
+        "numberOfInstances": {
+            "type": "int",
+            "defaultValue": 2,
+            "allowedValues": [2],
+            "metadata": {
+                "description": "Number of XG Firewall instances to be deployed."
+            }
+        },
+        "automationAccountNewOrExisting": {
+            "type": "string",
+            "allowedValues": [
+                "new",
+                "existing"
+            ],
+            "metadata": {
+                "description": "Create a new Azure Automation account or select an existing account to use for XG automation. WARNING: Automation account names are unique, so reusing an account name when creating a new account will overwirte the existing account!."
+            }
+        },
+        "automationAccountName": {
+            "type": "string",
+            "metadata": {
+                "description": "Enter the name of the Azure Automation account you wish to use / create. Note that when creating a new account the account name must be between 6 to 50 characters, and can contain only letters, numbers, and hyphens."
+            }
+        }
+    },
+    "variables": {
+        "publicIpTemplate": "[concat(parameters('baseUrl'),'/shared/publicip-',parameters('publicIpNewOrExisting'),'.json')]",
+        "netTemplate": "[concat(parameters('baseUrl'),'/shared/vnet-',parameters('netNewOrExisting'),'.json')]",
+        "networkSecurityGroupTemplate": "[concat(parameters('baseUrl'),'/shared/networkSecurityGroup-',parameters('networkSecurityGroupNewOrExisting'),'.json')]",
+        "interfaceWanTemplate": "[concat(parameters('baseUrl'),'/shared/interface-wan.json')]",
+        "interfaceLanTemplate": "[concat(parameters('baseUrl'),'/shared/interface-lan.json')]",
+        "interfaceLBTemplate": "[concat(parameters('baseUrl'),'/shared/interface-lb.json')]",
+        "interfaceLBIntTemplate": "[concat(parameters('baseUrl'),'/shared/interface-lbint.json')]",
+        "vmTemplate": "[concat(parameters('baseUrl'),'/shared/vm.json')]",
+        "LBTemplate": "[concat(parameters('baseUrl'),'/shared/loadbalancer.json')]",
+        "LBIntTemplate": "[concat(parameters('baseUrl'),'/shared/loadbalancerint.json')]",
+        "securityRuleAllowHTTPTemplate": "[concat(parameters('baseUrl'),'/shared/inboundSecurityRuleAllowHttp.json')]",
+        "apiVersion": {
+            "resources": {
+                "deployments": "2019-08-01"
+            }
+        },
+        "accountTemplate": "[concat(parameters('baseUrl'),'/shared/AAAccountTemplate-', parameters('automationAccountNewOrExisting'),'.json')]",
+		"lanNetwork": "[substring(parameters('lanPrefix'),0,sub(length(parameters('lanPrefix')), 3))]"
+    },
+    "resources": [
+        {
+            "name": "SettingUpNetworkSecurityGroup",
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "[variables('apiVersion').resources.deployments]",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[variables('networkSecurityGroupTemplate')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "networkSecurityGroupName": {
+                        "value": "[parameters('networkSecurityGroupName')]"
+                    },
+                    "trustedNetwork": {
+                        "value": "[parameters('trustedNetwork')]"
+                    }
+                }
+            }
+        },
+        {
+            "name": "SettingUpSecurityRuleAllowHTTP",
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "[variables('apiVersion').resources.deployments]",
+            "dependsOn": [
+                "[concat('Microsoft.Resources/deployments/', 'SettingUpNetworkSecurityGroup')]"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[variables('securityRuleAllowHTTPTemplate')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "networkSecurityGroupName": {
+                        "value": "[parameters('networkSecurityGroupName')]"
+                    },
+                    "trustedNetwork": {
+                        "value": "*"
+                    }
+                }
+            }
+        },
+        {
+            "name": "SettingUpPublicIP",
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "[variables('apiVersion').resources.deployments]",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[variables('publicIpTemplate')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "publicIPAddressName": {
+                        "value": "[parameters('publicIpName')]"
+                    },
+                    "dnsPrefix": {
+                        "value": "[parameters('publicIpDNS')]"
+                    },
+                    "publicIpRGName": {
+                        "value": "[parameters('publicIpRG')]"
+                    }
+                }
+            }
+        },
+        {
+            "name": "SettingUpVirtualNetwork",
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "[variables('apiVersion').resources.deployments]",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[variables('netTemplate')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "virtualNetworkName": {
+                        "value": "[parameters('netName')]"
+                    },
+                    "virtualNetworkAddressPrefix": {
+                        "value": "[parameters('netPrefix')]"
+                    },
+                    "Subnet1Name": {
+                        "value": "[parameters('wanName')]"
+                    },
+                    "Subnet1Prefix": {
+                        "value": "[parameters('wanPrefix')]"
+                    },
+                    "Subnet2Name": {
+                        "value": "[parameters('lanName')]"
+                    },
+                    "Subnet2Prefix": {
+                        "value": "[parameters('lanPrefix')]"
+                    },
+                    "vnetExistingRGName": {
+                        "value": "[parameters('netRG')]"
+                    }
+                }
+            }
+        },
+        {
+            "name": "SettingUpLoadbalancer",
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "[variables('apiVersion').resources.deployments]",
+            "dependsOn": [
+                "[concat('Microsoft.Resources/deployments/', 'SettingUpPublicIP')]"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[variables('LBTemplate')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "publicIpId": {
+                        "value": "[reference('SettingUpPublicIP').outputs.publicIpId.value]"
+                    },
+                    "loadBalancerName": {
+                        "value": "[parameters('externalLoadBalancerName')]"
+                    },
+                    "numberOfInstances": {
+                        "value": "[parameters('numberOfInstances')]"
+                    },
+                    "loadDistribution": {
+                        "value": "Default"
+                    }
+                }
+            }
+        },
+        {
+            "name": "[concat('SettingUpInterfaceWan', copyIndex())]",
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "[variables('apiVersion').resources.deployments]",
+            "copy": {
+                "name": "InterfaceWanLoop",
+                "count": "[parameters('numberOfInstances')]"
+            },
+            "dependsOn": [
+                "[concat('Microsoft.Resources/deployments/', 'SettingUpLoadbalancer')]",
+                "[concat('Microsoft.Resources/deployments/', 'SettingUpVirtualNetwork')]",
+                "[concat('Microsoft.Resources/deployments/', 'SettingUpNetworkSecurityGroup')]"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[variables('interfaceLBTemplate')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "interfaceName": {
+                        "value": "[concat(parameters('nicWan'),'-', format('{0:D3}', add(copyIndex(), 1)))]"
+                    },
+                    "subnetRef": {
+                        "value": "[reference('SettingUpVirtualNetwork','2015-01-01').outputs.subnet1Ref.value]"
+                    },
+                    "lbBackendID": {
+                        "value": "[reference('SettingUpLoadbalancer').outputs.lbBackendID.value]"
+                    },
+                    "networkSecurityGroupId": {
+                        "value": "[reference('SettingUpNetworkSecurityGroup','2015-01-01').outputs.networkSecurityGroupName.value]"
+                    }
+                }
+            }
+        },
+        {
+            "name": "SettingUpIntLoadbalancer",
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "[variables('apiVersion').resources.deployments]",
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[variables('LBIntTemplate')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "subnetRef": {
+                        "value": "[reference('SettingUpVirtualNetwork','2015-01-01').outputs.subnet2Ref.value]"
+                    },
+                    "privateIP": {
+                        "value": "[parameters('LoadbalancerIntIP')]"
+                    },
+                    "loadBalancerName": {
+                        "value": "[parameters('internalLoadBalancerName')]"
+                    },
+                    "numberOfInstances": {
+                        "value": "[parameters('numberOfInstances')]"
+                    }
+                }
+            }
+        },
+        {
+            "name": "[concat('SettingUpInterfaceLan', copyIndex())]",
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "[variables('apiVersion').resources.deployments]",
+            "copy": {
+                "name": "InterfaceLanLoop",
+                "count": "[parameters('numberOfInstances')]"
+            },
+            "dependsOn": [
+                "[concat('Microsoft.Resources/deployments/', 'SettingUpVirtualNetwork')]"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[variables('interfaceLBIntTemplate')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "interfaceName": {
+                        "value": "[concat(parameters('nicLan'),'-', format('{0:D3}', add(copyIndex(), 1)))]"
+                    },
+                    "subnetRef": {
+                        "value": "[reference('SettingUpVirtualNetwork','2015-01-01').outputs.subnet2Ref.value]"
+                    },
+                    "lbBackendID": {
+                        "value": "[reference('SettingUpIntLoadbalancer').outputs.lbBackendID.value]"
+                    }
+                }
+            }
+        },
+        {
+            "name": "[concat('SettingUpVm', copyIndex())]",
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "[variables('apiVersion').resources.deployments]",
+            "copy": {
+                "name": "VmLoop",
+                "count": "[parameters('numberOfInstances')]"
+            },
+            "dependsOn": [
+                "[concat('Microsoft.Resources/deployments/', 'SettingUpInterfaceWan', copyIndex())]",
+                "[concat('Microsoft.Resources/deployments/', 'SettingUpInterfaceLan', copyIndex())]"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "templateLink": {
+                    "uri": "[variables('vmTemplate')]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "vmName": {
+                        "value": "[concat(parameters('vmName'),'-', format('{0:D3}', add(copyIndex(), 1)))]"
+                    },
+                    "vmSize": {
+                        "value": "[parameters('vmSize')]"
+                    },
+                    "adminPassword": {
+                        "value": "[parameters('adminPassword')]"
+                    },
+                    "imageSku": {
+                        "value": "[parameters('imageSku')]"
+                    },
+                    "zone": {
+                        "value": "[string(add(copyIndex(), 1))]"
+                    },
+                    "interfaceRefWan": {
+                        "value": "[reference(concat('SettingUpInterfaceWan', copyIndex()),'2015-01-01').outputs.interfaceRef.value]"
+                    },
+                    "interfaceRefLan": {
+                        "value": "[reference(concat('SettingUpInterfaceLan', copyIndex()),'2015-01-01').outputs.interfaceRef.value]"
+                    }
+                }
+            }
+        },
+        {
+            "name": "SettingUpAutomationAccount",
+            "apiVersion": "2015-01-01",
+            "type": "Microsoft.Resources/deployments",
+            "properties": {
+                "mode": "incremental",
+                "templateLink": {
+                    "uri": "[variables('accountTemplate')]",
+                    "contentVersion": "1.0"
+                },
+                "parameters": {
+                    "accountName": {
+                        "value": "[parameters('automationAccountName')]"
+                    },
+                    "accountLocation": {
+                        "value": "[parameters('location')]"
+                    }
+                }
+            }
+        },
+        {
+            "name": "[concat(parameters('automationAccountName'),'/RunbookJob',copyIndex())]",
+            "type": "Microsoft.Automation/automationAccounts/jobs",
+            "apiVersion": "2017-05-15-preview",
+            "copy": {
+                "name": "JobLoop",
+                "count": "[parameters('numberOfInstances')]"
+            },
+            "dependsOn": [
+                "[concat('Microsoft.Resources/deployments/', 'SettingUpAutomationAccount')]",
+                "[concat('Microsoft.Resources/deployments/', 'SettingUpVm', copyIndex())]"
+            ],
+            "properties": {
+                "runbook": {
+                    "name": "[reference('SettingUpAutomationAccount').outputs.runbookRef.value]"
+                },
+                "parameters": {
+                    "password": "[parameters('adminPassword')]",
+                    "portaip": "[reference(concat('SettingUpInterfaceLan', copyIndex()),'2015-01-01').outputs.privateIp.value]",
+                    "portagw": "[concat(variables('lanNetwork'),'1')]",
+                    "hostname": "[reference('SettingUpPublicIP').outputs.fqdn.value]",
+                    "sshport": "[copyIndex(2222)]"
+                }
+            }
+        }
+    ],
+    "outputs": {
+        "fqdn": {
+            "value": "[reference('SettingUpPublicIP').outputs.fqdn.value]",
+            "type": "string"
+        }
+    }
+}

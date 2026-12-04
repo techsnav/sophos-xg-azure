@@ -1,0 +1,40 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "baseUrl": { "value": "https://raw.githubusercontent.com/example-org/sophos-xg-azure/main" },
+    "vmName": { "value": "Sophos-XG" },
+    "adminPassword": { "value": "Replace-With-Strong-Password!1" },
+    "imageSku": { "value": "byol-gen2" },
+    "vmSize": { "value": "Standard_F2s_v2" },
+
+    "netNewOrExisting": { "value": "existing" },
+    "netRG": { "value": "rg-hub-network" },
+    "netName": { "value": "hub-vnet-prod" },
+    "netPrefix": { "value": "10.20.0.0/20" },
+    "wanName": { "value": "sophos-wan" },
+    "wanPrefix": { "value": "10.20.1.0/24" },
+    "lanName": { "value": "sophos-trusted" },
+    "lanPrefix": { "value": "10.20.2.0/24" },
+    "LoadbalancerIntIP": { "value": "10.20.2.250" },
+    "externalLoadBalancerName": { "value": "net-prod-sophos-elb" },
+    "internalLoadBalancerName": { "value": "net-prod-sophos-ilb" },
+
+    "publicIpNewOrExisting": { "value": "new" },
+    "publicIpRG": { "value": "" },
+    "publicIpName": { "value": "sophos-management-pip" },
+    "publicIpDNS": { "value": "" },
+
+    "location": { "value": "eastus2" },
+
+    "nicWan": { "value": "PortB" },
+    "nicLan": { "value": "PortA" },
+    "networkSecurityGroupNewOrExisting": { "value": "new" },
+    "networkSecurityGroupName": { "value": "sophos-management-nsg" },
+    "trustedNetwork": { "value": "10.20.0.0/16" },
+
+    "numberOfInstances": { "value": 2 },
+    "automationAccountNewOrExisting": { "value": "new" },
+    "automationAccountName": { "value": "sophos-automation-example" }
+  }
+}
