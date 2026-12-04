@@ -31,7 +31,7 @@
   "resources": [
     {
 	 "name": "[concat(parameters('accountName'), '/', variables('psmodule').name)]",
-     "scope": "[resourceGroup(parameters('accountRG'))]",
+     "scope": "[format('/subscriptions/{0}/resourceGroups/{1}', subscription().subscriptionId, parameters('accountRG'))]",
 	 "type": "Microsoft.Automation/automationAccounts/modules",
 	 "apiVersion": "2015-10-31",
 	 "tags": {},
@@ -43,7 +43,7 @@
 	},
 	{
 	 "name": "[concat(parameters('accountName'), '/', variables('runbook').name)]",
-     "scope": "[resourceGroup(parameters('accountRG'))]",
+     "scope": "[format('/subscriptions/{0}/resourceGroups/{1}', subscription().subscriptionId, parameters('accountRG'))]",
 	 "type": "Microsoft.Automation/automationAccounts/runbooks",
 	 "apiVersion": "2015-10-31",
 	 "location": "[parameters('accountLocation')]",
