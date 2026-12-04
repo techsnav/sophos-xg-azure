@@ -1,0 +1,213 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "publicIpId": {
+            "type": "string"
+        },
+        "loadBalancerName": {
+            "type": "string"
+        },
+        "numberOfInstances": {
+            "type": "int"
+        },
+        "loadDistribution": {
+            "type": "string",
+            "defaultValue": "Default",
+            "allowedValues": [
+                "Default",
+                "SourceIP",
+                "SourceIPProtocol"
+            ]
+        },
+        "outboundRuleName": {
+            "type": "string",
+            "defaultValue": "loadBalancerBackEnd",
+            "metadata": {
+                "description": "Name of the outbound rule"
+            }
+        },
+        "outboundRuleProtocol": {
+            "type": "string",
+            "defaultValue": "All",
+            "allowedValues": [
+                "Tcp",
+                "Udp",
+                "All"
+            ],
+            "metadata": {
+                "description": "Protocol for the outbound rule"
+            }
+        }
+    },
+    "variables": {
+        "lbFrontendName": "loadBalancerFrontEnd",
+        "lbBackendName": "loadBalancerBackEnd",
+        "inboundNatNameUI": "Webadmin-Sophos-Firewall",
+        "inboundNatNameSSH": "SSH-Sophos-Firewall",
+        "probeName": "Probe-Webadmin-On-4444",
+        "lbID": "[resourceId('Microsoft.Network/loadBalancers',parameters('loadBalancerName'))]",
+        "lbFrontendID": "[concat(variables('lbID'),'/frontendIPConfigurations/',variables('lbFrontendName'))]",
+        "lbBackendID": "[concat(variables('lbID'),'/backendAddressPools/',variables('lbBackendName'))]",
+        "lbProbeID": "[concat(variables('lbID'),'/probes/',variables('probeName'))]",
+        "inboundNatIDPrefixUI": "[concat(variables('lbID'),'/inboundNatRules/',variables('inboundNatNameUI'))]",
+        "outboundRuleID": "[resourceId('Microsoft.Network/loadBalancers/outboundRules', parameters('loadBalancerName'), parameters('outboundRuleName'))]",
+        "inboundNatIDPrefixSSH": "[concat(variables('lbID'),'/inboundNatRules/',variables('inboundNatNameSSH'))]"
+    },
+    "resources": [
+        {
+            "apiVersion": "2022-07-01",
+            "name": "[parameters('loadBalancerName')]",
+            "type": "Microsoft.Network/loadBalancers",
+            "location": "[resourceGroup().location]",
+			"sku":
+            {
+                "name": "Standard"
+            },
+            "properties": {
+                "frontendIPConfigurations": [
+                    {
+                        "name": "[variables('lbFrontendName')]",
+                        "properties": {
+                            "publicIPAddress": {
+                                "id": "[parameters('publicIpId')]"
+                            }
+                        }
+                    }
+                ],
+                "backendAddressPools": [
+                    {
+                        "name": "[variables('lbBackendName')]"
+                    }
+                ],
+                "loadBalancingRules": [
+                    {
+                        "name": "HTTP",
+                        "properties": {
+                            "frontendIPConfiguration": {
+                                "id": "[variables('lbFrontendID')]"
+                            },
+                            "frontendPort": 80,
+                            "backendPort": 80,
+                            "enableFloatingIP": false,
+                            "idleTimeoutInMinutes": 4,
+                            "protocol": "Tcp",
+                            "loadDistribution": "[parameters('loadDistribution')]",
+                            "backendAddressPool": {
+                                "id": "[variables('lbBackendID')]"
+                            },
+                            "probe": {
+                                "id": "[variables('lbProbeID')]"
+                            },
+                            "disableOutboundSnat": true
+                        }
+                    }
+                ],
+                "probes": [
+                    {
+                        "name": "[variables('probeName')]",
+                        "properties": {
+                            "protocol": "Tcp",
+                            "port": 4444,
+                            "intervalInSeconds": 5,
+                            "numberOfProbes": 2
+                        }
+                    }
+                ],
+                "outboundRules": [
+                    {
+                        "name": "[parameters('outboundRuleName')]",
+                        "properties": {
+                            "allocatedOutboundPorts": 31968,
+                            "protocol": "[parameters('outboundRuleProtocol')]",
+                            "enableTcpReset": true,
+                            "idleTimeoutInMinutes": 4,
+                            "backendAddressPool": {
+                                "id": "[variables('lbBackendID')]"
+                            },
+                            "frontendIPConfigurations": [
+                                {
+                                    "id": "[variables('lbFrontendID')]"
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "apiVersion": "2022-07-01",
+            "name": "[concat(parameters('loadBalancerName'), '/', variables('inboundNatNameUI'))]",
+            "type": "Microsoft.Network/loadBalancers/inboundNatRules",
+            "location": "[resourceGroup().location]",
+            "dependsOn": [
+                "[concat('Microsoft.Network/loadBalancers/', parameters('loadBalancerName'))]"
+            ],
+            "properties": {
+                "frontendIPConfiguration": {
+                    "id": "[variables('lbFrontendID')]"
+                },
+                "backendAddressPool": {
+                    "id": "[variables('lbBackendID')]"
+                },
+                "protocol": "Tcp",
+                "frontendPortRangeStart": 4444,
+                "frontendPortRangeEnd": 4445,
+                "backendPort": 4444,
+                "enableFloatingIP": false,
+                "enableTcpReset": false,
+                "idleTimeoutInMinutes": 4
+            }
+        },
+        {
+            "apiVersion": "2022-07-01",
+            "name": "[concat(parameters('loadBalancerName'), '/', variables('inboundNatNameSSH'))]",
+            "type": "Microsoft.Network/loadBalancers/inboundNatRules",
+            "location": "[resourceGroup().location]",
+            "dependsOn": [
+                "[concat('Microsoft.Network/loadBalancers/', parameters('loadBalancerName'))]"
+            ],
+            "properties": {
+                "frontendIPConfiguration": {
+                    "id": "[variables('lbFrontendID')]"
+                },
+                "backendAddressPool": {
+                    "id": "[variables('lbBackendID')]"
+                },
+                "protocol": "Tcp",
+                "frontendPortRangeStart": 2222,
+                "frontendPortRangeEnd": 2223,
+                "backendPort": 22,
+                "enableFloatingIP": false,
+                "enableTcpReset": false,
+                "idleTimeoutInMinutes": 4
+            }
+        }
+    ],
+    "outputs": {
+        "lbID": {
+            "value": "[variables('lbID')]",
+            "type": "string"
+        },
+        "lbFrontendID": {
+            "value": "[variables('lbFrontendID')]",
+            "type": "string"
+        },
+        "lbBackendID": {
+            "value": "[variables('lbBackendID')]",
+            "type": "string"
+        },
+        "inboundNatIDPrefixUI": {
+            "value": "[variables('inboundNatIDPrefixUI')]",
+            "type": "string"
+        },
+        "outboundRuleID": {
+            "value": "[variables('outboundRuleID')]",
+            "type": "string"
+        },
+        "inboundNatIDPrefixSSH": {
+            "value": "[variables('inboundNatIDPrefixSSH')]",
+            "type": "string"
+        }
+    }
+}
