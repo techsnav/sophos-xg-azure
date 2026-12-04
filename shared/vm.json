@@ -5,6 +5,9 @@
         "vmName": {
             "type": "string"
         },
+        "adminUsername": {
+            "type": "string"
+        },
         "vmSize": {
             "type": "string"
         },
@@ -27,8 +30,7 @@
     "variables": {
         "imagePublisher": "sophos",
         "imageOffer": "sophos-xg",
-        "adminUsername": "azureuser",
-        "sshKeyPath": "[concat('/home/',variables('adminUsername'),'/.ssh/authorized_keys')]"
+        "sshKeyPath": "[concat('/home/',parameters('adminUsername'),'/.ssh/authorized_keys')]"
     },
     "resources": [
         {
@@ -50,7 +52,7 @@
                 },
                 "osProfile": {
                     "computerName": "[parameters('vmName')]",
-                    "adminUsername": "[variables('adminUsername')]",
+                    "adminUsername": "[parameters('adminUsername')]",
                     "adminPassword": "[parameters('adminPassword')]"
                 },
                 "storageProfile": {
