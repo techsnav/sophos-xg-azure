@@ -237,13 +237,6 @@
                 "description": "Create a new Azure Automation account or select an existing account to use for XG automation. WARNING: Automation account names are unique, so reusing an account name when creating a new account will overwirte the existing account!."
             }
         },
-        "automationAccountRG": {
-            "type": "string",
-            "defaultValue": "[resourceGroup().name]",
-            "metadata": {
-                "description": "Resource group containing the Automation account."
-            }
-        },
         "automationAccountName": {
             "type": "string",
             "metadata": {
@@ -297,6 +290,7 @@
         },
         {
             "name": "SettingUpSecurityRuleAllowHTTP",
+            "condition": "[equals(parameters('networkSecurityGroupNewOrExisting'),'new')]",
             "type": "Microsoft.Resources/deployments",
             "apiVersion": "[variables('apiVersion').resources.deployments]",
             "dependsOn": [
@@ -561,9 +555,6 @@
                     },
                     "accountLocation": {
                         "value": "[parameters('location')]"
-                    },
-                    "accountRG": {
-                        "value": "[parameters('automationAccountRG')]"
                     }
                 }
             }
