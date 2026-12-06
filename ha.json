@@ -577,6 +577,9 @@
                     },
                     "accountLocation": {
                         "value": "[parameters('location')]"
+                    },
+                    "adminPassword": {
+                        "value": "[parameters('adminPassword')]"
                     }
                 }
             }
@@ -598,7 +601,6 @@
                     "name": "[reference('SettingUpAutomationAccount').outputs.runbookRef.value]"
                 },
                 "parameters": {
-                    "password": "[parameters('adminPassword')]",
                     "portaip": "[reference(concat('SettingUpInterfaceLan', copyIndex()),'2015-01-01').outputs.privateIp.value]",
                     "portagw": "[parameters('lanGateway')]",
                     "hostname": "[reference('SettingUpPublicIP').outputs.fqdn.value]",
