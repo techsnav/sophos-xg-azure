@@ -1,8 +1,6 @@
 Param
 (
   [Parameter (Mandatory= $true)]
-  [String] $password,
-  [Parameter (Mandatory= $true)]
   [String] $portaip,
   [Parameter (Mandatory= $true)]
   [String] $portagw,
@@ -11,8 +9,10 @@ Param
   [Parameter (Mandatory= $true)]
   [String] $sshport
 )
-$secpassword = ConvertTo-SecureString $password -AsPlainText -Force
-$creds = New-Object System.Management.Automation.PSCredential ("admin", $secpassword)
+$creds = Get-AutomationPSCredential -Name "SophosAdminCredential"
+if ($null -eq $creds) {
+    throw "Automation credential SophosAdminCredential was not found"
+}
 $session = New-SSHSession -ComputerName $hostname -Credential $creds -AcceptKey -Port $sshport
 $SSHStream = New-SSHShellStream -SessionId $session.SessionId
 If ($session.Connected) {

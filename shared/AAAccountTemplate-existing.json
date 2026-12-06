@@ -7,6 +7,9 @@
     },
     "accountLocation": {
       "type": "string"
+    },
+    "adminPassword": {
+      "type": "securestring"
     }
   },
   "variables": {
@@ -35,6 +38,15 @@
 	   "contentLink": {
 		 "uri": "[variables('psmodule').url]"
 		}	
+	 }
+	},
+	{
+	 "name": "[concat(parameters('accountName'), '/credentials/SophosAdminCredential')]",
+     "type": "Microsoft.Automation/automationAccounts/credentials",
+	 "apiVersion": "2015-10-31",
+	 "properties": {
+	   "userName": "admin",
+	   "password": "[parameters('adminPassword')]"
 	 }
 	},
 	{
