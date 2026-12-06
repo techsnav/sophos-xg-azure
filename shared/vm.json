@@ -17,6 +17,12 @@
         "imageSku": {
             "type": "string"
         },
+        "osDiskSizeGB": {
+            "type": "int"
+        },
+        "dataDiskSizeGB": {
+            "type": "int"
+        },
         "zone": {
             "type": "string"
         },
@@ -67,6 +73,7 @@
                             "name": "[concat(parameters('vmName'),'-dataDisk')]",
                             "lun": 0,
                             "createOption": "FromImage",
+                            "diskSizeGB": "[parameters('dataDiskSizeGB')]",
                             "managedDisk": {
                                 "storageAccountType": "StandardSSD_LRS"
                             }
@@ -76,6 +83,7 @@
                         "name": "[concat(parameters('vmName'),'-osDisk')]",
                         "caching": "ReadWrite",
                         "createOption": "FromImage",
+                        "diskSizeGB": "[parameters('osDiskSizeGB')]",
                         "managedDisk": {
                             "storageAccountType": "StandardSSD_LRS"
                         }
