@@ -47,6 +47,22 @@
                 "description": "Size of the Virtual Machine."
             }
         },
+        "osDiskSizeGB": {
+            "type": "int",
+            "defaultValue": 128,
+            "minValue": 32,
+            "metadata": {
+                "description": "Operating system disk size in GB."
+            }
+        },
+        "dataDiskSizeGB": {
+            "type": "int",
+            "defaultValue": 256,
+            "minValue": 80,
+            "metadata": {
+                "description": "Data disk size in GB."
+            }
+        },
         "netNewOrExisting": {
             "type": "string",
             "defaultValue": "existing",
@@ -526,6 +542,12 @@
                     },
                     "imageSku": {
                         "value": "[parameters('imageSku')]"
+                    },
+                    "osDiskSizeGB": {
+                        "value": "[parameters('osDiskSizeGB')]"
+                    },
+                    "dataDiskSizeGB": {
+                        "value": "[parameters('dataDiskSizeGB')]"
                     },
                     "zone": {
                         "value": "[string(add(copyIndex(), 1))]"
