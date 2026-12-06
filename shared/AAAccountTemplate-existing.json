@@ -10,6 +10,9 @@
     },
     "adminPassword": {
       "type": "securestring"
+    },
+    "baseUrl": {
+      "type": "string"
     }
   },
   "variables": {
@@ -19,10 +22,10 @@
     },
 	"runbook": {
         "name": "XG-LB-routing",
-        "version": "1.0.0.0",
+        "version": "1.0.0.1",
         "description": "This runbook configures routing for the Azure Load Balancer Standard health check on the XG nodes in the Availability Set",
         "type": "PowerShell",
-        "scriptUri": "https://raw.githubusercontent.com/sophos-iaas/xg-azure-aa/master/shared/xg-aa.ps1"
+        "scriptUri": "[concat(parameters('baseUrl'), '/shared/xg-aa.ps1')]"
     },
 	"job": {
 		"name": "Run_XG-LB-routing"
