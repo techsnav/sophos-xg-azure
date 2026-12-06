@@ -580,12 +580,15 @@
                     },
                     "adminPassword": {
                         "value": "[parameters('adminPassword')]"
+                    },
+                    "baseUrl": {
+                        "value": "[parameters('baseUrl')]"
                     }
                 }
             }
         },
         {
-            "name": "[concat(parameters('automationAccountName'),'/RunbookJob',copyIndex())]",
+            "name": "[concat(parameters('automationAccountName'),'/RunbookJob-', uniqueString(deployment().name, deployment().properties.templateHash), '-', copyIndex())]",
             "type": "Microsoft.Automation/automationAccounts/jobs",
             "apiVersion": "2017-05-15-preview",
             "copy": {
