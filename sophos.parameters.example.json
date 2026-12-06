@@ -8,6 +8,8 @@
     "adminPassword": { "value": "Replace-With-Strong-Password!1" },
     "imageSku": { "value": "byol-gen2" },
     "vmSize": { "value": "Standard_F2s_v2" },
+    "osDiskSizeGB": { "value": 128 },
+    "dataDiskSizeGB": { "value": 256 },
 
     "netNewOrExisting": { "value": "existing" },
     "netRG": { "value": "rg-hub-network" },
