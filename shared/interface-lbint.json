@@ -10,6 +10,9 @@
         },
         "lbBackendID": {
             "type": "string"
+        },
+        "privateIPAddress": {
+            "type": "string"
         }
     },
     "resources": [
@@ -23,7 +26,8 @@
                     {
                         "name": "ipconfig",
                         "properties": {
-                            "privateIPAllocationMethod": "Dynamic",
+                            "privateIPAllocationMethod": "Static",
+                            "privateIPAddress": "[parameters('privateIPAddress')]",
                             "subnet": {
                                 "id": "[parameters('subnetRef')]"
                             },
