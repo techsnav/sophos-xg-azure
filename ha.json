@@ -253,6 +253,42 @@
                 "description": "Create a new Azure Automation account or select an existing account to use for XG automation. WARNING: Automation account names are unique, so reusing an account name when creating a new account will overwirte the existing account!."
             }
         },
+        "jobRunId": {
+            "type": "string",
+            "metadata": {
+                "description": "Unique value used to create new Automation job resource names for each deployment."
+            }
+        },
+        "wanIp1": {
+            "type": "string"
+        },
+        "wanIp2": {
+            "type": "string"
+        },
+        "lanIp1": {
+            "type": "string"
+        },
+        "lanIp2": {
+            "type": "string"
+        },
+        "jobRunId": {
+            "type": "string",
+            "metadata": {
+                "description": "Unique value for Automation job names; change for each deployment."
+            }
+        },
+        "wanIp1": {
+            "type": "string"
+        },
+        "wanIp2": {
+            "type": "string"
+        },
+        "lanIp1": {
+            "type": "string"
+        },
+        "lanIp2": {
+            "type": "string"
+        },
         "automationAccountName": {
             "type": "string",
             "metadata": {
@@ -449,6 +485,9 @@
                     },
                     "networkSecurityGroupId": {
                         "value": "[reference('SettingUpNetworkSecurityGroup','2015-01-01').outputs.networkSecurityGroupName.value]"
+                    },
+                    "privateIPAddress": {
+                        "value": "[if(equals(copyIndex(), 0), parameters('wanIp1'), parameters('wanIp2'))]"
                     }
                 }
             }
@@ -505,6 +544,9 @@
                     },
                     "lbBackendID": {
                         "value": "[reference('SettingUpIntLoadbalancer').outputs.lbBackendID.value]"
+                    },
+                    "privateIPAddress": {
+                        "value": "[if(equals(copyIndex(), 0), parameters('lanIp1'), parameters('lanIp2'))]"
                     }
                 }
             }
@@ -588,7 +630,7 @@
             }
         },
         {
-            "name": "[concat(parameters('automationAccountName'),'/RunbookJob-', uniqueString(deployment().name, deployment().properties.templateHash), '-', copyIndex())]",
+            "name": "[concat(parameters('automationAccountName'),'/RunbookJob-', parameters('jobRunId'), '-', copyIndex())]",
             "type": "Microsoft.Automation/automationAccounts/jobs",
             "apiVersion": "2017-05-15-preview",
             "copy": {

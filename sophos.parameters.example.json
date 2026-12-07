@@ -8,6 +8,11 @@
     "adminPassword": { "value": "Replace-With-Strong-Password!1" },
     "imageSku": { "value": "byol-gen2" },
     "vmSize": { "value": "Standard_F2s_v2" },
+    "jobRunId": { "value": "20261203-001" },
+    "wanIp1": { "value": "10.20.1.10" },
+    "wanIp2": { "value": "10.20.1.11" },
+    "lanIp1": { "value": "10.20.2.10" },
+    "lanIp2": { "value": "10.20.2.11" },
     "osDiskSizeGB": { "value": 128 },
     "dataDiskSizeGB": { "value": 256 },
 
@@ -25,7 +30,7 @@
     "internalLoadBalancerName": { "value": "net-prod-sophos-ilb" },
 
     "publicIpNewOrExisting": { "value": "new" },
-    "publicIpRG": { "value": "rg-pub-pip" },
+    "publicIpRG": { "value": "rg-nva-use2-prd-001" },
     "publicIpName": { "value": "sophos-management-pip" },
     "publicIpDNS": { "value": "" },
 
@@ -35,12 +40,11 @@
     "nicLan": { "value": "PortA" },
     "networkSecurityGroupNewOrExisting": { "value": "new" },
     "networkSecurityGroupName": { "value": "sophos-management-nsg" },
-    "networkSecurityGroupRG": { "value": "rg-mgt-nsg" },
+    "networkSecurityGroupRG": { "value": "rg-nva-use2-prd-001" },
     "trustedNetwork": { "value": "10.20.0.0/16" },
 
     "numberOfInstances": { "value": 2 },
     "automationAccountNewOrExisting": { "value": "new" },
-    "automationAccountRG": { "value": "rg-nva-ata" },
     "automationAccountName": { "value": "sophos-automation-example" }
   }
 }
